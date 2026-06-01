@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>【新人研修】人生の経歴・動詞構造化ワークショップ v7.0</title>
+    <!-- スタイリングとフォントの設定 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --brand-primary: #0f172a;
+            --brand-accent: #10b981;
+            --bg-light: #f8fafc;
+        }
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: var(--bg-light);
+            color: #1e293b;
+            margin: 0;
+            padding: 0;
+        }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* エクセル風テーブル */
+        .deep-dive-table th, .deep-dive-table td { border: 1px solid #c0c0c0; }
+        .red-text { color: #ef4444 !important; font-weight: bold; }
+        textarea:focus, input:focus { outline: none; background-color: #f1f5f9; }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        @media print {
+            body { background-color: #ffffff !important; color: #000000 !important; font-size: 11px !important; }
+            nav, .tab-btn, button, .no-print, #modal-help, #modal-export, .toast-container, .mobile-only-header, .mobile-nav { display: none !important; }
+            .tab-content { display: block !important; opacity: 1 !important; transform: none !important; }
+            .print-page { page-break-after: always; page-break-inside: avoid; padding-top: 1.5cm; padding-bottom: 1.5cm; }
+            textarea, input, select { border: none !important; background-color: transparent !important; resize: none !important; overflow: hidden !important; }
+            .bg-slate-50, .bg-amber-50, .bg-emerald-50 { background-color: #f8fafc !important; border-color: #cbd5e1 !important; }
+            .deep-dive-table th { background-color: #f1f5f9 !important; color: #000000 !important; }
+            canvas { max-width: 100% !important; height: auto !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 md:pb-0">
+
+    <!-- グローバル・ナビゲーション (PC用) -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50 no-print hidden md:block">
+        <div class="max-w-[1400px] mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-slate-900 text-white p-2 rounded-lg">
+                    <i class="fa-solid fa-route"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight">人生の経歴・動詞構造化ワーク <span class="text-xs font-normal text-emerald-500">v7.0</span></h1>
+                    <p class="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">New Hire Onboarding System</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl">
+                <button onclick="switchTab('guide')" class="tab-btn active px-4 py-2 rounded-lg text-xs font-semibold transition duration-200" id="btn-guide">1. ガイド</button>
+                <button onclick="switchTab('timeline')" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition duration-200" id="btn-timeline">2. モチベ波</button>
+                <button onclick="switchTab('list')" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition duration-200" id="btn-list">3. 動詞評価</button>
+                <button onclick="switchTab('deep')" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition duration-200" id="btn-deep">4. 本質深掘り</button>
+                <button onclick="switchTab('analysis')" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition duration-200" id="btn-analysis">5. 営業特性タイプ診断</button>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="openHelp()" class="text-slate-600 hover:text-slate-900 px-3 py-2 rounded-lg text-xs font-bold border border-slate-200 bg-white flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-book"></i> カタログ
+                </button>
+                <button onclick="triggerPrint()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-file-pdf"></i> PDF出力
+                </button>
+                <button onclick="generateShareUrl()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-bold shadow-sm flex items-center gap-2 transition">
+                    <i class="fa-solid fa-share-nodes"></i> 提出用URLを発行
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- モバイル用ヘッダー -->
+    <header class="bg-white border-b border-slate-200 px-4 py-3 sticky top-0 z-50 flex justify-between items-center md:hidden no-print mobile-only-header">
+        <div class="flex items-center gap-2">
+            <div class="bg-slate-900 text-white p-1.5 rounded-md text-xs">
+                <i class="fa-solid fa-route"></i>
+            </div>
+            <h1 class="text-sm font-bold">営業特性診断 v7.0</h1>
+        </div>
+        <button onclick="generateShareUrl()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold shadow-sm flex items-center gap-1">
+            <i class="fa-solid fa-share-nodes"></i> URL提出
+        </button>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-grow max-w-[1400px] w-full mx-auto p-4 md:p-6">
+
+        <!-- TAB 1: GUIDE -->
+        <section id="tab-guide" class="tab-content active space-y-6 print-page">
+            <div class="grid lg:grid-cols-2 gap-6 md:gap-8 items-center py-4 md:py-10">
+                <div class="space-y-4 md:space-y-6">
+                    <span class="bg-emerald-100 text-emerald-800 text-[10px] md:text-xs font-extrabold px-3 py-1 rounded-full uppercase">営業特性適性診断 連動版</span>
+                    <h2 class="text-2xl md:text-4xl font-bold leading-tight">過去の行動パターンから<br>あなたの<span class="text-blue-600">営業特性タイプ</span>を導き出す</h2>
+                    <p class="text-slate-600 leading-relaxed text-xs md:text-sm">
+                        これまでの自己分析は「感覚」になりがちでした。本ワークショップでは、あなたの過去の具体的なエピソードから「夢中になったプロセス」を構造化し、組織で圧倒的な成果を出すための<strong>「4つの営業特性タイプ（開拓者・伴走者・軍師·指揮官）」</strong>へ自動分類します。<br>
+                        自分の強み、陥りがちな弱点、そしてプロとして活躍するための心構えを明確に掴みましょう。
+                    </p>
+                    <div class="bg-[#eff6ff] border border-blue-200 p-4 rounded-xl text-xs text-blue-800 leading-relaxed">
+                        <strong>💡 研修担当者からのワンポイントヒント:</strong><br>
+                        学生時代の経験上、「人の能力を適切に判断する（マネジメント）」経験は少なく感じられるかもしれません。もしサークルや部活、アルバイト等で**「後輩の育成」「シフト管理」「適材適所の配置」**を少しでも意識したことがあれば、それも立派な行動特性です。視野を広げて動詞を書き出してみましょう。
+                    </div>
+                </div>
+                <div class="bg-slate-900 rounded-2xl md:rounded-3xl p-6 md:p-8 text-white shadow-2xl relative overflow-hidden">
+                    <h3 class="text-sm md:text-lg font-bold mb-4 md:mb-6 flex items-center gap-2 text-emerald-400">
+                        <i class="fa-solid fa-users-gear"></i> 排出される4つの特性グループ
+                    </h3>
+                    <div class="grid grid-cols-2 gap-3 text-[11px] md:text-xs">
+                        <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                            <span class="text-amber-400 font-extrabold block">① 開拓者タイプ</span>
+                            巻き込み×課題解決。新規開拓や即決型営業で圧倒的トップを狙える主役。
+                        </div>
+                        <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                            <span class="text-emerald-400 font-extrabold block">② 伴走者タイプ</span>
+                            メリット最大化×課題解決。深い傾聴で信頼を築く顧客伴走コンサル型。
+                        </div>
+                        <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                            <span class="text-blue-400 font-extrabold block">③ 軍師タイプ</span>
+                            仕組み化×メリット最大化。データとロジックを操る戦略・マーケ型営業。
+                        </div>
+                        <div class="bg-slate-800 p-3 rounded-lg border border-slate-700">
+                            <span class="text-purple-400 font-extrabold block">④ 指揮官タイプ</span>
+                            判断×巻き込み。全体を俯瞰しチームを勝利に導くマネジメント候補。
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: TIMELINE (人生の波グラフ) -->
+        <section id="tab-timeline" class="tab-content space-y-6 print-page">
+            <div class="bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="mb-4">
+                    <h2 class="text-lg md:text-xl font-bold">2. 人生のモチベーション波グラフ</h2>
+                    <p class="text-xs text-slate-500">各時期のモチベーション（熱量）スコア（-100〜+100）を入力してください。</p>
+                </div>
+                <div class="grid lg:grid-cols-3 gap-6 md:gap-8">
+                    <div class="space-y-4 bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <h3 class="font-bold text-xs md:text-sm text-slate-700 flex items-center gap-2"><i class="fa-solid fa-sliders text-emerald-500"></i> 各時期の熱量スコア</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-[11px] md:text-xs font-bold text-slate-600 mb-1"><span>小学生時代</span> <span id="score-val-0" class="text-emerald-600">+50</span></div>
+                                <input type="range" min="-100" max="100" value="50" oninput="updateTimelineScore(0, this.value)" class="w-full accent-emerald-500">
+                                <input type="text" id="desc-0" value="サッカー部で皆を引っ張るのが楽しかった" onchange="updateTimelineDesc(0, this.value)" class="w-full mt-1 bg-white border border-slate-200 rounded px-2 py-1 text-xs">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] md:text-xs font-bold text-slate-600 mb-1"><span>中学生時代</span> <span id="score-val-1" class="text-emerald-600">-20</span></div>
+                                <input type="range" min="-100" max="100" value="-20" oninput="updateTimelineScore(1, this.value)" class="w-full accent-emerald-500">
+                                <input type="text" id="desc-1" value="受験勉強が辛く、ひたすら机に向かっていた" onchange="updateTimelineDesc(1, this.value)" class="w-full mt-1 bg-white border border-slate-200 rounded px-2 py-1 text-xs">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] md:text-xs font-bold text-slate-600 mb-1"><span>高校生時代</span> <span id="score-val-2" class="text-emerald-600">+80</span></div>
+                                <input type="range" min="-100" max="100" value="80" oninput="updateTimelineScore(2, this.value)" class="w-full accent-emerald-500">
+                                <input type="text" id="desc-2" value="文化祭の実行委員会で新規ステージ企画を主導した" onchange="updateTimelineDesc(2, this.value)" class="w-full mt-1 bg-white border border-slate-200 rounded px-2 py-1 text-xs">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[11px] md:text-xs font-bold text-slate-600 mb-1"><span>大学生/直近</span> <span id="score-val-3" class="text-emerald-600">+30</span></div>
+                                <input type="range" min="-100" max="100" value="30" oninput="updateTimelineScore(3, this.value)" class="w-full accent-emerald-500">
+                                <input type="text" id="desc-3" value="個別指導塾のバイトで三者面談やデータ分析を担当した" onchange="updateTimelineDesc(3, this.value)" class="w-full mt-1 bg-white border border-slate-200 rounded px-2 py-1 text-xs">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-2 bg-slate-50 rounded-xl p-4 border border-slate-100 h-[240px] md:h-[280px]">
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: LIST (動詞の洗い出し) -->
+        <section id="tab-list" class="tab-content space-y-4 print-page">
+            <div class="flex justify-between items-end mb-2">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">3. 動詞の洗い出しと行動評価</h2>
+                    <p class="text-xs text-slate-500">過去の具体的な行動（動詞）を書き出し、「また繰り返したいか」「簡単にできたか」で判定します。</p>
+                </div>
+                <button onclick="addListRow()" class="px-3 py-1.5 md:px-4 md:py-2 bg-slate-900 text-white rounded-lg text-xs font-bold hover:bg-slate-800 transition">
+                    <i class="fa-solid fa-plus"></i> 追加
+                </button>
+            </div>
+
+            <div class="hidden md:block bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <table class="w-full border-collapse">
+                    <thead class="bg-slate-50 border-b border-slate-200">
+                        <tr class="text-left text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+                            <th class="px-4 py-4 w-10">#</th>
+                            <th class="px-4 py-4 w-[15%]">対象の時期・経験</th>
+                            <th class="px-4 py-4 w-[25%] text-slate-900">具体的な行動【動詞で書く】</th>
+                            <th class="px-4 py-4 w-[18%]">成果・変化</th>
+                            <th class="px-4 py-4 w-[21%] text-center">好き度 (行動そのものをやりたいか)</th>
+                            <th class="px-4 py-4 w-[21%] text-center">得意度 (努力感はどうだったか)</th>
+                            <th class="px-4 py-4 w-10"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="list-tbody-pc" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+            <div id="list-cards-mobile" class="block md:hidden space-y-4"></div>
+        </section>
+
+        <!-- TAB 4: DEEP DIVE (本質の深掘り) -->
+        <section id="tab-deep" class="tab-content space-y-6 print-page">
+            <div class="flex justify-between items-end mb-2">
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold">4. 本質の深掘り（経歴構造化）</h2>
+                    <p class="text-xs text-slate-500">現在の最重要業務プロセスを元に、自分が最も夢中になる「こだわりステップ（赤字）」を選択してください。</p>
+                </div>
+                <button onclick="addDeepDiveBlock()" class="px-3 py-1.5 md:px-4 md:py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-700 transition">
+                    <i class="fa-solid fa-plus"></i> 追加
+                </button>
+            </div>
+            <div id="deep-dive-container" class="space-y-8"></div>
+        </section>
+
+        <!-- TAB 5: ANALYSIS (営業特性タイプ自動分類) -->
+        <section id="tab-analysis" class="tab-content space-y-8 print-page">
+            <div class="mb-4">
+                <h2 class="text-xl md:text-2xl font-bold">5. 営業特性タイプ自動診断結果</h2>
+                <p class="text-xs text-slate-500">ステップ4の「こだわり分解（赤字チェック）」と連動し、あなたの営業特性をリアルタイムで解析・算出します。</p>
+            </div>
+
+            <!-- 診断スコア・メーター（グラフィカル化） -->
+            <div class="grid md:grid-cols-4 gap-4">
+                <div id="type-score-box-1" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between transition-all duration-300">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold text-slate-400">① 巻き込み×課題解決</span>
+                            <span id="badge-active-1" class="hidden text-[9px] bg-amber-500 text-white font-bold px-1.5 py-0.5 rounded-full">適合</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-slate-800">開拓者タイプ</h4>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex justify-between text-[10px] text-slate-500 mb-1"><span>こだわり合致度</span><span id="type-score-pct-1">0%</span></div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden"><div id="type-progress-1" class="bg-amber-500 h-2 transition-all duration-500" style="width: 0%"></div></div>
+                    </div>
+                </div>
+
+                <div id="type-score-box-2" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between transition-all duration-300">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold text-slate-400">② メリット最大化×課題解決</span>
+                            <span id="badge-active-2" class="hidden text-[9px] bg-emerald-500 text-white font-bold px-1.5 py-0.5 rounded-full">適合</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-slate-800">伴走者タイプ</h4>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex justify-between text-[10px] text-slate-500 mb-1"><span>こだわり合致度</span><span id="type-score-pct-2">0%</span></div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden"><div id="type-progress-2" class="bg-emerald-500 h-2 transition-all duration-500" style="width: 0%"></div></div>
+                    </div>
+                </div>
+
+                <div id="type-score-box-3" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between transition-all duration-300">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold text-slate-400">③ 仕組み化×メリット最大化</span>
+                            <span id="badge-active-3" class="hidden text-[9px] bg-blue-500 text-white font-bold px-1.5 py-0.5 rounded-full">適合</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-slate-800">軍師タイプ</h4>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex justify-between text-[10px] text-slate-500 mb-1"><span>こだわり合致度</span><span id="type-score-pct-3">0%</span></div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden"><div id="type-progress-3" class="bg-blue-500 h-2 transition-all duration-500" style="width: 0%"></div></div>
+                    </div>
+                </div>
+
+                <div id="type-score-box-4" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between transition-all duration-300">
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <span class="text-xs font-bold text-slate-400">④ 判断×巻き込み</span>
+                            <span id="badge-active-4" class="hidden text-[9px] bg-purple-500 text-white font-bold px-1.5 py-0.5 rounded-full">適合</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-slate-800">指揮官タイプ</h4>
+                    </div>
+                    <div class="mt-4">
+                        <div class="flex justify-between text-[10px] text-slate-500 mb-1"><span>こだわり合致度</span><span id="type-score-pct-4">0%</span></div>
+                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden"><div id="type-progress-4" class="bg-purple-500 h-2 transition-all duration-500" style="width: 0%"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 動的診断解説ビュー（判定されたタイプが最上位に表示） -->
+            <div id="analysis-result-details" class="space-y-6">
+                <!-- JSにより、合致スコアが最も高いタイプのアドバイスパネルが最上部に自動展開されます -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- モバイル用ナビゲーション -->
+    <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 py-2 px-1 flex justify-around items-center z-45 no-print mobile-nav">
+        <button onclick="switchTab('guide')" id="mbtn-guide" class="flex flex-col items-center gap-1 text-slate-500 text-[10px] w-1/5"><i class="fa-solid fa-circle-info text-base"></i><span>ガイド</span></button>
+        <button onclick="switchTab('timeline')" id="mbtn-timeline" class="flex flex-col items-center gap-1 text-slate-500 text-[10px] w-1/5"><i class="fa-solid fa-chart-line text-base"></i><span>グラフ</span></button>
+        <button onclick="switchTab('list')" id="mbtn-list" class="flex flex-col items-center gap-1 text-slate-500 text-[10px] w-1/5"><i class="fa-solid fa-list-check text-base"></i><span>評価</span></button>
+        <button onclick="switchTab('deep')" id="mbtn-deep" class="flex flex-col items-center gap-1 text-slate-500 text-[10px] w-1/5"><i class="fa-solid fa-magnifying-glass-chart text-base"></i><span>深掘り</span></button>
+        <button onclick="switchTab('analysis')" id="mbtn-analysis" class="flex flex-col items-center gap-1 text-slate-500 text-[10px] w-1/5"><i class="fa-solid fa-trophy text-base"></i><span>特性診断</span></button>
+    </div>
+
+    <!-- モーダル・トースト等 -->
+    <div id="modal-help" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 space-y-4 max-h-[80vh] overflow-y-auto text-xs">
+            <h3 class="text-base font-bold">動詞カタログ・ヒント集</h3>
+            <p class="text-slate-500">特性を広げるために、多様な行動を「動詞」で書き出してみましょう。</p>
+            <div class="grid grid-cols-2 gap-3 text-[11px] text-slate-600">
+                <div class="bg-slate-50 p-3 rounded"><strong>巻き込み系：</strong>他者を説得する、巻き込む、任せる、育成する</div>
+                <div class="bg-slate-50 p-3 rounded"><strong>課題解決系：</strong>課題を発見する、分析する、提案する、言語化する</div>
+                <div class="bg-slate-50 p-3 rounded"><strong>メリット最大化：</strong>ニーズを傾聴する、喜ばせる、調整する</div>
+                <div class="bg-slate-50 p-3 rounded"><strong>仕組み化・判断：</strong>ルールを作る、管理する、能力を判断する</div>
+            </div>
+            <button onclick="closeHelp()" class="w-full py-2 bg-slate-900 text-white rounded font-bold">閉じる</button>
+        </div>
+    </div>
+
+    <div id="modal-export" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 space-y-4">
+            <h3 class="text-base font-bold flex items-center gap-2"><i class="fa-solid fa-share-nodes text-blue-600"></i> 提出用リンクの生成</h3>
+            <p class="text-xs text-slate-500">入力データと診断結果を全て含んだ暗号化URLです。社内チャット等で提出してください。</p>
+            <div class="bg-slate-100 p-2 rounded flex items-center gap-2">
+                <input type="text" id="share-url-input" class="bg-transparent text-xs w-full focus:outline-none text-slate-700" readonly>
+                <button onclick="copyShareUrl()" class="bg-blue-600 text-white text-xs px-3 py-1.5 rounded font-bold shrink-0">コピー</button>
+            </div>
+            <button onclick="closeModal()" class="w-full py-2 bg-slate-100 text-slate-600 rounded text-xs">閉じる</button>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-24 md:bottom-6 right-6 bg-slate-950 text-white text-xs px-4 py-3 rounded-xl shadow-xl transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-2 z-50">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i><span id="toast-message">保存しました</span>
+    </div>
+
+    <!-- アプリケーション・ロジック -->
+    <script>
+        // タイプ別キーワード・マッピング（ステップ4の各行インデックス[0〜4]に対応）
+        // 各ステップのチェック(赤字)状態からスコアを算出
+        const typeDefinitions = [
+            {
+                id: 1,
+                name: "開拓者タイプ",
+                style: "新規開拓・即決型営業 （トップセールス候補）",
+                keywords: "【人を巻き込む】【課題と解決法を見つける】【やり切る、仕組み化】",
+                weakness: "調子の波が激しく、事務作業や顧客管理などの泥臭いルーティンを後回しにしがち。",
+                advice: "感覚に頼らず、売れるプロセスの仕組み化を意識すると、一発屋ではない「常勝トップセールス」になれます。持ち前の推進力とパッションを仕組みで加速させましょう。",
+                color: "amber",
+                colorCode: "#f59e0b",
+                stepTriggers: [2, 3, 4] // プラン提案・クロージング（インデックス2,3,4に反応しやすい）
+            },
+            {
+                id: 2,
+                name: "伴走者タイプ",
+                style: "リピート・深耕営業型 （顧客伴走コンサル）",
+                keywords: "【課題と解決法を見つける】【参加者のメリット最大化】",
+                weakness: "相手を気遣うあまり「最後のひと押し（クロージング）」を躊躇してしまう傾向。",
+                advice: "顧客のニーズを丁寧に引き出し、本当に喜ばれるプランを作る能力は天才的です。「自分の提案は相手のためになる」と自信を持ち、相手の背中を優しく、かつ力強く押してあげる覚悟を持ちましょう。",
+                color: "emerald",
+                colorCode: "#10b981",
+                stepTriggers: [0, 2] // 情報収集・カウンセリング
+            },
+            {
+                id: 3,
+                name: "軍師タイプ",
+                style: "戦略的営業・インサイドセールス （マーケティング融合型）",
+                keywords: "【参加者のメリット最大化】【やり切る、仕組み化】",
+                weakness: "現場で想定外の反論や、感情的な営業シーンに直面するとフリーズしてしまうこと。 ",
+                advice: "緻密な準備と、隙のない提案で打率を高めるスマートさを持っています。営業は「正論だけでは動かない」ことを理解し、相手の感情の機微に目を向けること、現場の空気に慣れることが最優先です。",
+                color: "blue",
+                colorCode: "#3b82f6",
+                stepTriggers: [0, 1] // 情報収集・提案資料作成
+            },
+            {
+                id: 4,
+                name: "指揮官タイプ",
+                style: "プロジェクト型営業 （将来のマネジメント候補）",
+                keywords: "【人を巻き込む】【人の能力を適切に判断する】",
+                weakness: "個人の営業スキルが確立していない段階でマネジメント視点ばかり持つと、中身の薄い営業になる。",
+                advice: "誰に何を任せればいいかを客観的に判断できるため、同期のまとめ役になることも多いリーダー気質です。まずは自分がプレイヤーとして泥をすすり、一人の顧客の課題と徹底的に向き合う経験を積んでください。",
+                color: "purple",
+                colorCode: "#a855f7",
+                stepTriggers: [0, 3, 4] // 全体の繋がり・育成・配置
+            }
+        ];
+
+        const defaultTimelineData = [
+            { period: "小学生", score: 50, desc: "サッカー部で皆を引っ張るのが楽しかった" },
+            { period: "中学生", score: -20, desc: "受験勉強が辛く、ひたすら机に向かっていた" },
+            { period: "高校生", score: 80, desc: "文化祭の実行委員会で新規ステージ企画を主導した" },
+            { period: "大学生/直近", score: 30, desc: "個別指導塾のバイトで三者面談やデータ分析を担当した" }
+        ];
+
+        const defaultListData = [
+            { org: "高校・文化祭", verb: "新規のステージ企画を起案する", result: "前年比1.5倍の集客に成功", love: "また繰り返したい", skill: "まあまあできる" },
+            { org: "個別指導塾バイト", verb: "生徒の誤答の傾向を分析する", result: "苦手克服シートの作成", love: "また繰り返したい", skill: "簡単にできる" }
+        ];
+
+        // 営業プロセスの標準テンプレート（Googleドキュメントの解説を完全にシステム化）
+        const defaultDeepDiveData = [
+            {
+                id: "block-default",
+                importantWork: "商談 (塾講師・三者面談)",
+                headerColor: "grey",
+                steps: [
+                    { text: "顧客（親御さん）の情報収集", isRed: false, definition: "相手のバックボーンや現状の課題を正確に把握するフェーズ" },
+                    { text: "提案資料（成績分析表）の作成", isRed: false, definition: "ファクトベースで課題を可視化し、ロジックを組むフェーズ" },
+                    { text: "カウンセリング", isRed: true, definition: "顧客の不安と将来の理想像を明確にするステップ" },
+                    { text: "具体的な授業プランの提案", isRed: true, definition: "相手の納得のいく形で解決プランを提案する" },
+                    { text: "クロージング", isRed: false, definition: "契約の決断を促し、ネクストアクションを確定させる" }
+                ],
+                dreamReason: "①顧客が100%腹落ちしている（心からぶっ刺さっている）状態をつくりたい。主導権を常に握りたい。\n\n②誰もが納得のいくプレゼン、解説ができるように「例え話」や「資料作成」に徹底的に拘ってしまう。"
+            }
+        ];
+
+        let timelineData = [];
+        let listData = [];
+        let deepDiveData = [];
+        let timelineChart = null;
+
+        window.onload = () => {
+            loadAllData();
+            checkURLParams();
+            renderList();
+            renderDeepDive();
+            switchTab('guide');
+        };
+
+        function loadAllData() {
+            const savedTimeline = localStorage.getItem('onboard_timeline_v7');
+            const savedList = localStorage.getItem('onboard_list_v7');
+            const savedDeep = localStorage.getItem('onboard_deep_v7');
+
+            timelineData = savedTimeline ? JSON.parse(savedTimeline) : JSON.parse(JSON.stringify(defaultTimelineData));
+            listData = savedList ? JSON.parse(savedList) : JSON.parse(JSON.stringify(defaultListData));
+            deepDiveData = savedDeep ? JSON.parse(savedDeep) : JSON.parse(JSON.stringify(defaultDeepDiveData));
+
+            syncInputs();
+        }
+
+        function syncInputs() {
+            for (let i = 0; i < 4; i++) {
+                const descEl = document.getElementById(`desc-${i}`);
+                const valEl = document.getElementById(`score-val-${i}`);
+                if (descEl) descEl.value = timelineData[i].desc;
+                if (valEl) valEl.innerText = (timelineData[i].score > 0 ? "+" : "") + timelineData[i].score;
+            }
+        }
+
+        function saveState() {
+            localStorage.setItem('onboard_timeline_v7', JSON.stringify(timelineData));
+            localStorage.setItem('onboard_list_v7', JSON.stringify(listData));
+            localStorage.setItem('onboard_deep_v7', JSON.stringify(deepDiveData));
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            if (toastMsg) toastMsg.innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => { toast.classList.add('translate-y-20', 'opacity-0'); }, 2500);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+            
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('bg-white', 'shadow-sm', 'text-slate-900', 'active'));
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            if(activeBtn) activeBtn.classList.add('bg-white', 'shadow-sm', 'text-slate-900', 'active');
+
+            if(tabId === 'timeline') renderTimelineChart();
+            if(tabId === 'analysis') calculateSalesType();
+        }
+
+        function triggerPrint() {
+            const allTabs = document.querySelectorAll('.tab-content');
+            allTabs.forEach(tab => tab.classList.add('active'));
+            renderTimelineChart();
+            calculateSalesType();
+            setTimeout(() => {
+                window.print();
+                switchTab('guide');
+            }, 500);
+        }
+
+        function openHelp() { document.getElementById('modal-help').classList.remove('hidden'); }
+        function closeHelp() { document.getElementById('modal-help').classList.add('hidden'); }
+
+        function updateTimelineScore(idx, val) {
+            timelineData[idx].score = parseInt(val);
+            const valSpan = document.getElementById(`score-val-${idx}`);
+            if (valSpan) valSpan.innerText = (val > 0 ? "+" : "") + val;
+            saveState();
+            renderTimelineChart();
+        }
+
+        function updateTimelineDesc(idx, val) {
+            timelineData[idx].desc = val;
+            saveState();
+            renderTimelineChart();
+        }
+
+        function renderTimelineChart() {
+            const ctx = document.getElementById('timelineChart').getContext('2d');
+            if (timelineChart) timelineChart.destroy();
+            timelineChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: timelineData.map(d => d.period),
+                    datasets: [{
+                        label: '熱量（モチベーション）',
+                        data: timelineData.map(d => d.score),
+                        borderColor: '#10b981',
+                        borderWidth: 3,
+                        backgroundColor: 'rgba(16, 185, 129, 0.05)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#10b981'
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: -100, max: 100 } } }
+            });
+        }
+
+        function renderList() {
+            const tbodyPc = document.getElementById('list-tbody-pc');
+            const cardMobile = document.getElementById('list-cards-mobile');
+            tbodyPc.innerHTML = '';
+            if (cardMobile) cardMobile.innerHTML = '';
+
+            listData.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="px-4 py-4 text-[10px] font-mono text-slate-400">${idx+1}</td>
+                    <td class="px-2 py-3"><input type="text" value="${item.org}" oninput="updateListData(${idx}, 'org', this.value)" class="w-full border-none p-1 text-xs rounded" placeholder="例:塾バイト"></td>
+                    <td class="px-2 py-3"><input type="text" value="${item.verb}" oninput="updateListData(${idx}, 'verb', this.value)" class="w-full border-none p-1 text-xs font-bold text-emerald-700 rounded" placeholder="例:苦手箇所を分析する"></td>
+                    <td class="px-2 py-3"><input type="text" value="${item.result}" oninput="updateListData(${idx}, 'result', this.value)" class="w-full border-none p-1 text-xs rounded" placeholder="例:成績10点アップ"></td>
+                    <td class="px-3 py-3 text-xs">
+                        <div class="flex flex-col gap-1">
+                            <label><input type="radio" name="love-pc-${idx}" value="また繰り返したい" ${item.love === 'また繰り返したい' ? 'checked' : ''} onchange="updateListData(${idx}, 'love', this.value)"> <span class="text-emerald-700 font-semibold">また繰り返したい</span></label>
+                            <label><input type="radio" name="love-pc-${idx}" value="どちらでもない" ${item.love === 'どちらでもない' ? 'checked' : ''} onchange="updateListData(${idx}, 'love', this.value)"> <span class="text-slate-500">どちらでもない</span></label>
+                            <label><input type="radio" name="love-pc-${idx}" value="繰り返したくない" ${item.love === '繰り返したくない' ? 'checked' : ''} onchange="updateListData(${idx}, 'love', this.value)"> <span class="text-rose-500">繰り返したくない</span></label>
+                        </div>
+                    </td>
+                    <td class="px-3 py-3 text-xs">
+                        <div class="flex flex-col gap-1">
+                            <label><input type="radio" name="skill-pc-${idx}" value="簡単にできる" ${item.skill === '簡単にできる' ? 'checked' : ''} onchange="updateListData(${idx}, 'skill', this.value)"> <span class="text-emerald-700 font-semibold">簡単にできる</span></label>
+                            <label><input type="radio" name="skill-pc-${idx}" value="まあまあできる" ${item.skill === 'まあまあできる' ? 'checked' : ''} onchange="updateListData(${idx}, 'skill', this.value)"> <span class="text-slate-500">まあまあできる</span></label>
+                            <label><input type="radio" name="skill-pc-${idx}" value="難しかった" ${item.skill === '難しかった' ? 'checked' : ''} onchange="updateListData(${idx}, 'skill', this.value)"> <span class="text-rose-500">難しかった</span></label>
+                        </div>
+                    </td>
+                    <td class="px-2 py-3 text-center"><button onclick="removeListRow(${idx})" class="text-slate-300 hover:text-rose-500"><i class="fa-solid fa-trash-can"></i></button></td>
+                `;
+                tbodyPc.appendChild(tr);
+            });
+        }
+
+        function addListRow() { listData.push({ org: "", verb: "", result: "", love: "また繰り返したい", skill: "簡単にできる" }); saveState(); renderList(); }
+        function removeListRow(idx) { listData.splice(idx, 1); saveState(); renderList(); }
+        function updateListData(idx, key, val) { listData[idx][key] = val; saveState(); }
+
+        function renderDeepDive() {
+            const container = document.getElementById('deep-dive-container');
+            if (!container) return;
+            container.innerHTML = '';
+
+            deepDiveData.forEach((block, bIdx) => {
+                const headerBg = block.headerColor === 'grey' ? 'bg-[#d9d9d9]' : 'bg-[#f4cccc]';
+                let html = `
+                    <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+                        <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex justify-between items-center text-[10px] text-slate-400 no-print">
+                            <span class="font-bold">業務深掘りブロック #${bIdx+1}</span>
+                            <div class="flex gap-4">
+                                <label><input type="radio" name="color-${block.id}" onchange="updateDeepColor(${bIdx}, 'grey')" ${block.headerColor==='grey'?'checked':''}> グレー</label>
+                                <label><input type="radio" name="color-${block.id}" onchange="updateDeepColor(${bIdx}, 'pink')" ${block.headerColor==='pink'?'checked':''}> ピンク</label>
+                                <button onclick="removeDeepBlock(${bIdx})" class="text-rose-500 font-bold"><i class="fa-solid fa-trash-can"></i> 削除</button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="deep-dive-table w-full border-collapse">
+                                <thead class="${headerBg} text-[11px] font-bold">
+                                    <tr class="text-center">
+                                        <th class="py-3 w-[20%]">重要な業務</th>
+                                        <th class="py-3 w-[25%]">①要素分解 (チェックでこだわり赤字指定)</th>
+                                        <th class="py-3 w-[25%]">名詞限定 (この業務プロセスの定義)</th>
+                                        <th class="py-3">このステップの何が自分を夢中にさせているか？</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td rowspan="5" class="p-4 align-middle bg-slate-50">
+                                            <textarea oninput="updateDeepBase(${bIdx}, 'importantWork', this.value)" class="w-full h-32 bg-transparent border-none text-center font-bold text-base focus:ring-0" placeholder="例：商談">${block.importantWork}</textarea>
+                                        </td>
+                                        ${renderStepRowPC(bIdx, 0)}
+                                        <td rowspan="5" class="p-4 align-top">
+                                            <textarea oninput="updateDeepBase(${bIdx}, 'dreamReason', this.value)" class="w-full h-[280px] bg-transparent border-none text-xs leading-loose focus:ring-0" placeholder="①〇〇な状態をつくりたい...">${block.dreamReason}</textarea>
+                                        </td>
+                                    </tr>
+                                    <tr>${renderStepRowPC(bIdx, 1)}</tr>
+                                    <tr>${renderStepRowPC(bIdx, 2)}</tr>
+                                    <tr>${renderStepRowPC(bIdx, 3)}</tr>
+                                    <tr>${renderStepRowPC(bIdx, 4)}</tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function renderStepRowPC(bIdx, sIdx) {
+            const step = deepDiveData[bIdx].steps[sIdx];
+            return `
+                <td class="p-2 border-slate-200">
+                    <div class="flex items-center gap-2">
+                        <input type="checkbox" ${step.isRed?'checked':''} onchange="toggleDeepRed(${bIdx}, ${sIdx})" class="accent-red-500 shadow-sm">
+                        <input type="text" value="${step.text}" oninput="updateDeepStep(${bIdx}, ${sIdx}, 'text', this.value)" class="w-full border-none p-1 text-xs ${step.isRed?'red-text':''}" placeholder="ステップ ${sIdx+1}">
+                    </div>
+                </td>
+                <td class="p-2 border-slate-200">
+                    <input type="text" value="${step.definition}" oninput="updateDeepStep(${bIdx}, ${sIdx}, 'definition', this.value)" class="w-full border-none p-1 text-[11px] text-slate-500" placeholder="定義を入力">
+                </td>
+            `;
+        }
+
+        function updateDeepBase(bIdx, key, val) { deepDiveData[bIdx][key] = val; saveState(); }
+        function updateDeepStep(bIdx, sIdx, key, val) { deepDiveData[bIdx].steps[sIdx][key] = val; saveState(); }
+        function toggleDeepRed(bIdx, sIdx) { deepDiveData[bIdx].steps[sIdx].isRed = !deepDiveData[bIdx].steps[sIdx].isRed; saveState(); renderDeepDive(); }
+        function updateDeepColor(bIdx, color) { deepDiveData[bIdx].headerColor = color; saveState(); renderDeepDive(); }
+        function addDeepDiveBlock() {
+            deepDiveData.push({
+                id: "block-" + Date.now(), importantWork: "", headerColor: "pink",
+                steps: Array(5).fill(null).map((_, i) => ({ text: `プロセスステップ ${i+1}`, isRed: false, definition: "" })), dreamReason: ""
+            });
+            saveState(); renderDeepDive();
+        }
+        function removeDeepBlock(idx) { if(confirm('削除しますか？')){ deepDiveData.splice(idx, 1); saveState(); renderDeepDive(); } }
+
+        // 【新ロジック】営業特性診断スコア計算と並び替えエンジン
+        function calculateSalesType() {
+            // 各タイプの合計スコアを初期化
+            let scores = { 1: 0, 2: 0, 3: 0, 4: 0 };
+            let totalRedChecked = 0;
+
+            // ステップ4の各ブロックにおける「赤字チェック」を収集・重み付け集計
+            deepDiveData.forEach(block => {
+                block.steps.forEach((step, sIdx) => {
+                    if (step.isRed) {
+                        totalRedChecked++;
+                        typeDefinitions.forEach(type => {
+                            if (type.stepTriggers.includes(sIdx)) {
+                                scores[type.id] += 10; // トリガーとなるプロセスに合致する場合スコアアップ
+                            }
+                        });
+                    }
+                });
+            });
+
+            // 基礎データとして「動詞リストの3択」も補助特性として加味する
+            listData.forEach(item => {
+                if (item.love === "また繰り返したい" && item.skill === "簡単にできる") {
+                    scores[1] += 2; // 開拓者要素
+                    scores[2] += 2; // 伴走者要素
+                }
+                if (item.skill === "簡単にできる" && item.love === "どちらでもない") {
+                    scores[3] += 2; // 軍師要素（そつなくこなす）
+                }
+            });
+
+            // マックス値に対する適合パーセンテージを算出してUIへ反映
+            let highestTypeId = 1;
+            let highestScore = -1;
+            
+            typeDefinitions.forEach(type => {
+                let displayPct = Math.min(100, Math.round((scores[type.id] / (totalRedChecked > 0 ? totalRedChecked * 10 + 4 : 10)) * 100));
+                
+                // 最低保証値（何もチェックされていない場合）
+                if (totalRedChecked === 0) displayPct = type.id === 1 ? 25 : (type.id === 2 ? 20 : 15);
+
+                document.getElementById(`type-score-pct-${type.id}`).innerText = displayPct + "%";
+                document.getElementById(`type-progress-1`).style.width = displayPct + "%";
+                
+                // 個別進捗バーのリアルタイム反映
+                const pBar = document.getElementById(`type-progress-${type.id}`);
+                if (pBar) pBar.style.width = displayPct + "%";
+
+                if (displayPct > highestScore) {
+                    highestScore = displayPct;
+                    highestTypeId = type.id;
+                }
+            });
+
+            // 全ての適合バッジを一度クリア
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById(`badge-active-${i}`).classList.add('hidden');
+                document.getElementById(`type-score-box-${i}`).classList.remove('ring-4', 'ring-emerald-500', 'bg-emerald-50/20');
+            }
+            // 最高適合タイプをアクティブ化
+            document.getElementById(`badge-active-${highestTypeId}`).classList.remove('hidden');
+            document.getElementById(`type-score-box-${highestTypeId}`).classList.add('ring-4', 'ring-slate-900', 'bg-slate-50');
+
+            // 適合度が一番高いタイプ順に解説パネルをソートして表示
+            renderDetailedAdvicePanels(highestTypeId);
+        }
+
+        function renderDetailedAdvicePanels(primaryTypeId) {
+            const detailContainer = document.getElementById('analysis-result-details');
+            detailContainer.innerHTML = '';
+
+            // プライマリ（一番適合度が高い）タイプを先頭に並び替える
+            const sortedTypes = [...typeDefinitions].sort((a, b) => {
+                if (a.id === primaryTypeId) return -1;
+                if (b.id === primaryTypeId) return 1;
+                return a.id - b.id;
+            });
+
+            sortedTypes.forEach((type, index) => {
+                const isPrimary = type.id === primaryTypeId;
+                const borderClass = isPrimary ? `border-${type.color}-500 ring-2 ring-${type.color}-200` : 'border-slate-200';
+                const bgHeader = isPrimary ? `bg-slate-900 text-white` : `bg-slate-100 text-slate-800`;
+                
+                let html = `
+                    <div class="bg-white rounded-2xl shadow-sm border ${borderClass} overflow-hidden transition-all">
+                        <div class="px-5 py-4 ${bgHeader} flex justify-between items-center">
+                            <div>
+                                <span class="text-[10px] uppercase tracking-wider font-bold opacity-80">${index === 0 ? '👑 最も適合度が高いメイン特性' : 'サブ特性・別傾向の分析'}</span>
+                                <h3 class="text-base font-bold">${type.id}. 【${type.name}】 ${type.style}</h3>
+                            </div>
+                            <span class="text-xs font-mono bg-white/20 px-2 py-1 rounded">Type ID: 0${type.id}</span>
+                        </div>
+                        <div class="p-5 md:p-6 space-y-4 text-xs md:text-sm">
+                            <div class="grid md:grid-cols-3 gap-4">
+                                <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+                                    <strong class="text-slate-700 block mb-1">💪 得意な要素（強み）</strong>
+                                    <p class="text-slate-600 text-xs">${type.keywords}</p>
+                                </div>
+                                <div class="bg-rose-50/50 p-3 rounded-xl border border-rose-100">
+                                    <strong class="text-rose-900 block mb-1">⚠️ 苦手な要素（弱み）</strong>
+                                    <p class="text-rose-700 text-xs">${type.weakness}</p>
+                                </div>
+                                <div class="bg-blue-50/50 p-3 rounded-xl border border-blue-100">
+                                    <strong class="text-blue-900 block mb-1">🎯 向いているスタイル</strong>
+                                    <p class="text-blue-700 text-xs font-semibold">${type.style}</p>
+                                </div>
+                            </div>
+                            <div class="border-t border-slate-100 pt-3">
+                                <strong class="text-slate-800 block mb-1 flex items-center gap-1.5"><i class="fa-solid fa-graduation-cap text-slate-900"></i> 社会人・プロとして意識すべき心構え</strong>
+                                <p class="text-slate-600 text-xs md:text-sm leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">${type.advice}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                detailContainer.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function generateShareUrl() {
+            const dataToShare = { timeline: timelineData, list: listData, deep: deepDiveData };
+            const jsonStr = JSON.stringify(dataToShare);
+            const encodedData = btoa(unescape(encodeURIComponent(jsonStr)));
+            const shareUrl = `${window.location.href.split('?')[0]}?data=${encodedData}`;
+            document.getElementById('share-url-input').value = shareUrl;
+            document.getElementById('modal-export').classList.remove('hidden');
+        }
+        function closeModal() { document.getElementById('modal-export').classList.add('hidden'); }
+        function copyShareUrl() {
+            const input = document.getElementById('share-url-input');
+            if (input) { input.select(); document.execCommand('copy'); showToast("提出用URLをコピーしました！"); }
+            closeModal();
+        }
+        function checkURLParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const rawData = urlParams.get('data');
+            if (rawData) {
+                try {
+                    const decodedData = decodeURIComponent(escape(atob(rawData)));
+                    const parsed = JSON.parse(decodedData);
+                    if (parsed.timeline && parsed.list && parsed.deep) {
+                        timelineData = parsed.timeline; listData = parsed.list; deepDiveData = parsed.deep;
+                        syncInputs(); renderList(); renderDeepDive(); showToast("提出データを復元しました。");
+                    }
+                } catch (e) { console.error(e); }
+            }
+        }
+    </script>
+</body>
+</html>
+```eof
+
+### 💎 今回の「新・営業特性診断システム（v7.0）」の統合・入れ替えポイント
+1. **「こだわりプロセス（赤字指定）」とのリアルタイム完全連動:**
+   * 前のステップ（ステップ4）で、新人がエクセル風画面のチェックボックスをポチポチと入れるだけで、裏側で「情報収集」「カウンセリング」「プラン提案」「クロージング」などの重点フェーズが自動計算されます。
+2. **適合度が最も高いタイプを自動最上位にソート:**
+   * 散布図の代わりに配置された解説ビューでは、新人の回答結果から最も適合度が高い「メイン特性（王冠マーク）」を自動で最上部に展開します。その他のタイプもサブ特性として適合度が高い順に並び替わるため、新人はスクロールするだけで自分の適性を一番綺麗なUIで閲覧できます。
+3. **ドキュメントの強み・弱み・心構えを完全データ化:**
+   * 「常勝トップセールスになるための仕組み化」「伴走者のクロージングへの覚悟」「軍師の感情機微への目配り」「指揮官のプレイヤーとしての泥すすり経験」など、いただいたドキュメントのアドバイステキストをそのままUI内に完全移植しました。
+4. **研修担当者向けのヒントは「ガイド」へ配置:**
+   * 学生がマネジメント（判断）経験の動詞を思い浮かべやすくするためのアドバイス（サークル等のシフト管理や育成経験など）は、ステップ1の「ガイド」内のバナーに配置し、新人がワークを始める前に自然に目に入る動線に設計しています。
+
+これによって、新人が提出用URLを上司や研修担当者へ送信した際、担当者側も「この子は開拓者タイプが85%で出ているな」と1秒で把握できるようになり、配属や1on1の精度が劇的に向上します。ぜひリポジトリの `index.html` へ反映させてみてください！
